@@ -1,0 +1,37 @@
+services:
+  frontend:
+    image: node:22-alpine
+    working_dir: /frontend
+    volumes:
+      - ./frontend:/frontend
+      - frontend-dev:/frontend/node_modules
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "5173:5173"
+    networks:
+      - dev
+
+  backend:
+    image: node:22-alpine
+    working_dir: /backend
+    volumes:
+      - ./backend:/backend
+      - backend-dev:/backend/node_modules
+    command: sh -c "npm ci && npm run dev"
+    networks:
+      - dev
+  db:
+    image: mariadb:11.8.9-ubi9
+    environment:
+      MARIADB_USER: wetext
+      MARIADB_PASSWORD: azerty
+      MARIADB_DATABASE: wetext
+      MARIADB_ROOT_PASSWORD: root
+    networks:
+      - dev
+volumes:
+  backend-dev:
+  frontend-dev:
+
+networks:
+  dev:
