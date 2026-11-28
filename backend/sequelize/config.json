@@ -3,7 +3,7 @@
     "username": "wetext",
     "password": "azerty",
     "database": "wetext",
-    "host": "0.0.0.0.0.0.0.0..0.0.0.0.0",
+    "host": "db",
     "dialect": "mariadb"
   },
   "test": {
