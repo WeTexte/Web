@@ -17,9 +17,13 @@ services:
     volumes:
       - ./backend:/backend
       - backend-dev:/backend/node_modules
-    command: sh -c "npm ci && npm run dev"
+    command: sh -c "npm ci && npm run migrate:up && npm run seed:all && npm run dev"
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - dev
+
   db:
     image: mariadb:11.8.9-ubi9
     environment:
@@ -27,8 +31,14 @@ services:
       MARIADB_PASSWORD: azerty
       MARIADB_DATABASE: wetext
       MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - dev
+
 volumes:
   backend-dev:
   frontend-dev:
