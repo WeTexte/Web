@@ -30,40 +30,34 @@ function onLogout() {
     <div id="header" class="galss-morphism">
             <div id="navbar">
                 <div id="navbar-left" onclick="window.location.href = './'", style="cursor: pointer;">
-                    <div id="logo">
+                    <div id="title">
                         <h1>WeText</h1>
                     </div>
                 </div>
                 <div id="navbar-center">
                     <div id="option" class="screen">
+                        <RouterLink to="/">Accueil</RouterLink>
+                        <RouterLink to="/sign-in">Se connecter</RouterLink>
                         <RouterLink to="/about">À propos</RouterLink>
-                        <RouterLink to="/login">connexion</RouterLink>
-                        <button
-                            v-if="isLoggedIn"
-                            type="button"
-                            class="logout-button"
-                            @click="onLogout"
-                        >
-                            Déconnexion
-                        </button>
-                        <a href="mailto:contact@1000-sabords.fr" class="contact">Contact</a>
                     </div>
                 </div>
 
                 <div id="navbar-right">
-                    <div id="icon">
-                        <div class="account">
-                            <svg class="svg" width="512.000000pt" height="512.000000pt" viewBox="0 0 512.000000 512.000000">
-                                <g transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
-                                    <path d="M2380 4625 c-252 -43 -500 -180 -660 -365 -391 -455 -369 -1111 50 -1530 418 -418 1076 -440 1527 -52 140 120 268 315 326 493 169 518 -61 1086 -541 1337 -220 115 -471 156 -702 117z m303 -316 c429 -66 730 -472 668 -899 -84 -571 -719 -871 -1208 -570 -280 172 -430 506 -369 822 84 432 479 713 909 647z"/>
-                                    <path d="M3613 2559 c-23 -11 -51 -35 -61 -52 -51 -85 -37 -140 65 -250 224 -244 358 -554 379 -883 9 -131 0 -157 -80 -232 -306 -286 -1206 -420 -1961 -291 -327 55 -616 166 -745 285 -84 79 -94 105 -86 232 20 327 154 645 371 879 80 88 99 123 92 181 -12 107 -133 176 -225 128 -38 -20 -148 -136 -220 -234 -204 -275 -321 -606 -339 -957 -9 -190 25 -289 146 -418 429 -456 1754 -611 2670 -311 251 82 434 186 553 313 120 127 154 226 145 416 -22 422 -191 822 -471 1114 -100 104 -150 121 -233 80z"/>
-                                </g>
-                            </svg>
-                        </div>
+                    <div id="menu-mobile"> 
+                        <svg class="svg" width="350.000000pt" height="350.000000pt" viewBox="0 0 350.000000 350.000000">
+                            <g transform="translate(0.000000,350.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
+                                <path class="point-top" d="M396 2910 c-40 -12 -83 -56 -97 -97 -21 -64 10 -136 71 -168 43 -22 388 -22 431 0 41 22 69 71 69 123 0 54 -20 94 -62 124 -31 22 -42 23 -208 25 -96 1 -188 -2 -204 -7z"/>
+                                <path class="barre-top" d="M1253 2900 c-106 -48 -112 -200 -11 -254 31 -16 99 -17 960 -14 l927 3 30 29 c61 58 64 139 10 201 -17 19 -47 39 -67 45 -24 6 -351 10 -922 10 -851 0 -887 -1 -927 -20z"/>
+                                <path class="point-center" d="M402 1891 c-45 -12 -90 -56 -104 -103 -15 -52 2 -107 47 -146 43 -38 93 -45 281 -40 109 3 146 7 172 21 96 52 96 202 0 254 -27 14 -62 18 -198 20 -91 1 -180 -2 -198 -6z"/>
+                                <path class="barre-center" d="M1267 1886 c-68 -25 -97 -66 -97 -138 0 -53 28 -101 72 -125 31 -17 86 -18 950 -18 910 0 917 0 944 21 50 37 69 72 69 124 0 52 -19 87 -69 124 -27 21 -36 21 -929 23 -738 2 -909 0 -940 -11z"/>
+                                <path class="point-bottom" d="M359 847 c-90 -60 -88 -172 5 -241 25 -19 41 -21 214 -21 161 0 192 2 220 18 94 52 96 203 3 252 -24 12 -68 15 -219 15 -180 0 -191 -1 -223 -23z"/>
+                                <path class="barre-bottom" d="M1236 851 c-91 -60 -88 -197 6 -248 31 -17 88 -18 913 -21 484 -2 899 0 923 3 55 8 108 54 123 106 16 51 0 104 -41 144 l-31 30 -932 3 c-900 2 -933 1 -961 -17z"/>
+                            </g>
+                        </svg>
                     </div>
                 </div>
             </div>
-          </div> <div id="accountMenu" style="display: none;">
+            </div> <div id="accountMenu" style="display: none;">
     </div>
 </header>
   <RouterView />
