@@ -1,11 +1,20 @@
 const express = require("express");
+const fs = require('fs');
 const app = express();
+const api = express();
 const port = 3000;
 
-app.get("/api", (req, res) => {
-  res.send("nice!");
-});
 
+api.use(express.json());
+api.use(express.urlencoded({ extended: true }));
+
+//load rootes
+for (const file of fs.readdirSync("./routes")) {
+  if (file.endsWith(".js")) require(`./routes/${file}`)(api);
+}
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.use("/api", api)
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
