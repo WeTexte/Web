@@ -12,11 +12,6 @@
     overflow: hidden;
 }
 
-.stars-container-note {
-    display: flex;
-    align-items: center;
-}
-
 @keyframes slideMenu {
   from {
     transform: translateY(-10%);
@@ -924,53 +919,5 @@ footer {
         position: absolute;
         top: 70vw;
         left: 100px
-    }
-}
-
-@media screen and (max-width: 1010px) {
-    
-    #footer-top {
-        flex-direction: column;
-        gap: 2rem;
-        text-align: center;
-        padding: 2rem 1rem;
-    }
-
-    #footer-center > #option {
-        flex-direction: column;
-        align-items: center;
-        gap: 2rem;
-    }
-
-    #footer-left {
-        justify-content: center;
-    }
-
-    #footer-right {
-        justify-content: center;
-        margin-top: 1rem;
-    }
-
-    #social-media {
-        margin-right: 0;
-    }
-
-    #footer-bottom {
-        text-align: center;
-    }
-    .img-3-home {
-        display: none;
-    }
-    .img-2-home {
-        display: none;
-    }
-}
-
-@media screen and (max-width: 1210px) {
-    .img-5-home {
-        display: none;
-    }
-    .img-6-home {
-        display: none;
     }
 }

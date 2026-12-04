@@ -15,7 +15,7 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
-      path: '/signin',
+      path: '/sign-in',
       name: 'signin',
       component: () => import('../views/SignInView.vue'),
     },
