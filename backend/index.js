@@ -1,11 +1,13 @@
-const express = require("express");
-const app = express();
-const port = 3000;
+"use strict";
 
-app.get("/api", (req, res) => {
-  res.send("nice!");
-});
+const app = require("./src/app");
+const { ensureKeys } = require("./src/utils/keys");
+
+// Génère automatiquement la paire RSA 2048 au premier démarrage si absente.
+ensureKeys();
+
+const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  console.log(`Serveur Web WeText en écoute sur le port ${port}`);
 });
