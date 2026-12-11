@@ -1,6 +1,6 @@
 <script setup>
     import { ref } from 'vue'
-    import '../assets/auth.css'
+    import '../assets/css/auth.css'
 
     const isPasswordVisible = ref(false)
 </script>
