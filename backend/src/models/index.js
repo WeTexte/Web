@@ -6,7 +6,10 @@ const Sequelize = require('sequelize');
 const process = require('process');
 const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
-const config = require(__dirname + '/../../config/config.json')[env];
+// Config partagée avec sequelize-cli (backend/sequelize/config.js, voir .sequelizerc) :
+// profils par environnement (NODE_ENV), surchargés par les variables DB_* du .env
+// ou de l'environnement du conteneur.
+const config = require(path.resolve(__dirname, '..', '..', 'sequelize', 'config.js'))[env];
 const db = {};
 
 let sequelize;

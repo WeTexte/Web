@@ -9,6 +9,14 @@ La connexion MariaDB dépend de l'environnement (**dev** ou **prod**) et se conf
 cp .env.template .env   # puis adapter les valeurs
 ```
 
+## Configuration de la base de données (.env)
+
+La connexion MariaDB dépend de l'environnement (**dev** ou **prod**) et se configure via un fichier `.env` à la racine du dépôt (jamais committé — voir `.env.template`) :
+
+```bash
+cp .env.template .env   # puis adapter les valeurs
+```
+
 Variables : `NODE_ENV` (`development` | `production`), `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
 
 - **Développement** : `docker-compose.yml` interpole ces variables pour le backend *et* le service `db` (défauts si le `.env` est absent : hôte `db`, `wetext`/`azerty`/`wetext`).

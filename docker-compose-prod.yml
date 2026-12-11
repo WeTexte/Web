@@ -16,3 +16,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+
+    volumes:
+      # Clés RS256 générées au premier démarrage du conteneur : conservées
+      # entre les redémarrages et les rebuilds (JWT_KEYS_DIR=/app/keys).
+      - wetext_jwt_keys:/app/keys
+
+volumes:
+  wetext_jwt_keys:
