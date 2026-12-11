@@ -10,7 +10,7 @@ const path = require("path");
 const { version } = require("os");
 
 const app = express();
-const api = Object.fromEntries(["v1"].map(version => [version, Express()]));
+const api = Object.fromEntries(["v1"].map(version => [version, express()]));
 
 app.use(express.json());
 
