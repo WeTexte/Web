@@ -26,6 +26,7 @@
 
   --color-hover: var(--wt-black-soft);
 
+  --color-logo: var(--wt-gray);
   --color-label: var(--wt-gray-soft);
   --color-title: var(--wt-gray-soft);
   --color-sub-title: var(--wt-gray);

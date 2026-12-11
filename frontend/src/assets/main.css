@@ -1,9 +1,16 @@
 @import url("./color.css");
 @import url("./reset.css");
-@import url('https://fonts.googleapis.com/css2?family=Kavoon&display=swap');
 
 * {
     user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+
+    -webkit-user-drag: none;
+    -moz-user-drag: none;
+
+    font-family: "Inter", sans-serif !important;
 }
 
 body {
@@ -22,4 +29,27 @@ main {
     flex-wrap: wrap;
     justify-content: center;
     min-height: 100vh;
+}
+
+.logo-container {
+    display: flex;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+#logo-we {    
+    text-decoration: none;
+
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--color-logo);
+}
+
+#logo-text {
+    text-decoration: none;
+
+    font-size: 60px;
+    font-weight: 600;
+    color: var(--color-logo);
 }
