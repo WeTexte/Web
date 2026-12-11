@@ -1,11 +1,6 @@
 # WeText_leger
 Une application de discutions pour les entreprises et particulier tout en contrôlant vos données (projet).
 
-
-j add jsonwebtoken
-
-l'ORM est vide est donc non test
-
 ## Configuration de la base de données (.env)
 
 La connexion MariaDB dépend de l'environnement (**dev** ou **prod**) et se configure via un fichier `.env` à la racine du dépôt (jamais committé — voir `.env.template`) :

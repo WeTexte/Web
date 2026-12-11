@@ -1,13 +1,20 @@
-"use strict";
+const express = require("express");
+const fs = require('fs');
+const app = express();
+const api = express();
+const port = 3000;
 
-const app = require("./src/app");
-const { ensureKeys } = require("./src/utils/keys");
 
-// Génère automatiquement la paire RSA 2048 au premier démarrage si absente.
-ensureKeys();
+api.use(express.json());
+api.use(express.urlencoded({ extended: true }));
 
-const port = process.env.PORT || 3000;
+//load rootes
+for (const file of fs.readdirSync("./routes")) {
+  if (file.endsWith(".js")) require(`./routes/${file}`)(api);
+}
 
+app.use(express.static(path.join(__dirname, 'public')));
+app.use("/api", api)
 app.listen(port, () => {
   console.log(`Serveur Web WeText en écoute sur le port ${port}`);
 });
