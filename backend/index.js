@@ -16,5 +16,5 @@ for (const file of fs.readdirSync("./routes")) {
 app.use(express.static(path.join(__dirname, 'public')));
 app.use("/api", api)
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  console.log(`Serveur Web WeText en écoute sur le port ${port}`);
 });
