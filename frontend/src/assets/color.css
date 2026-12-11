@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
 :root {
   --wt-gray: #A1A3B6;
   --wt-gray-soft: #F7F7FB;
@@ -18,13 +20,15 @@
   --color-background: var(--wt-black);
   --color-background-container: var(--wt-black-soft);
   --color-background-button: var(--wt-purple-light);
-  --color-background-input: var(--wt-black-mute);
   --color-background-menu: var( --wt-black-dark);
+
+  --color-border-input: var(--wt-black-mute);
 
   --color-hover: var(--wt-black-soft);
 
-  --color-label: var(--wt-gray);
+  --color-label: var(--wt-gray-soft);
   --color-title: var(--wt-gray-soft);
+  --color-sub-title: var(--wt-gray);
   --color-text: var(--wt-gray-soft);
   --color-special-text: var(--wt-purple-light);
 }
