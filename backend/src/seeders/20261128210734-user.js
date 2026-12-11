@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    await queryInterface.bulkInsert("user", [
+    const users = [
       {
         uuid: "a1111111-1111-4111-8111-111111111111",
         userName: "gabe",
@@ -74,7 +74,20 @@ module.exports = {
         profilePicturePath: "emma.png",
         password: "$2b$10$mg9jz1JHF.QW3ouIgqdcEO0z4Muca08kDMjD64nhhZ22uaFaNZ5Pq",
       },
-    ]);
+    ];
+
+    // Idempotence : la contrainte UNIQUE sur userName/uuid ferait échouer un
+    // reseed sur une base déjà peuplée (« Validation error » côté CLI) — on
+    // n'insère que les utilisateurs absents.
+    const [existingRows] = await queryInterface.sequelize.query(
+      "SELECT `userName` FROM `user`"
+    );
+    const existingUserNames = new Set(existingRows.map((row) => row.userName));
+    const rowsToInsert = users.filter((user) => !existingUserNames.has(user.userName));
+
+    if (rowsToInsert.length > 0) {
+      await queryInterface.bulkInsert("user", rowsToInsert);
+    }
   },
 
   async down(queryInterface) {

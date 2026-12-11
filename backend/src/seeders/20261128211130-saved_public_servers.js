@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    await queryInterface.bulkInsert("saved_public_server", [
+    const savedPublicServers = [
       // Gabe
       { userId: "a1111111-1111-4111-8111-111111111111", publicServerId: 1 },
       { userId: "a1111111-1111-4111-8111-111111111111", publicServerId: 4 },
@@ -54,7 +54,23 @@ module.exports = {
       { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", publicServerId: 3 },
       { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", publicServerId: 15 },
       { userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", publicServerId: 19 },
-    ]);
+    ];
+
+    // Idempotence : ne réinsère que les enregistrements absents (clé composite
+    // userId+publicServerId) — évite l'échec d'un reseed sur base peuplée.
+    const [existingRows] = await queryInterface.sequelize.query(
+      "SELECT `userId`, `publicServerId` FROM `saved_public_server`"
+    );
+    const existingPairs = new Set(
+      existingRows.map((row) => `${row.userId}:${row.publicServerId}`)
+    );
+    const rowsToInsert = savedPublicServers.filter(
+      (entry) => !existingPairs.has(`${entry.userId}:${entry.publicServerId}`)
+    );
+
+    if (rowsToInsert.length > 0) {
+      await queryInterface.bulkInsert("saved_public_server", rowsToInsert);
+    }
   },
 
   async down(queryInterface) {

@@ -5,6 +5,8 @@
  */
 
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 
 const authRoutes = require("./routes/auth");
 const serverRoutes = require("./routes/servers");
@@ -21,6 +23,21 @@ app.get("/api", (req, res) => {
 // API versionnée
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/servers", serverRoutes);
+
+// Client Web buildé : Docker/Dockerfile copie frontend/dist dans ./public en
+// production. Sert les fichiers statiques puis retombe sur index.html pour
+// les navigations SPA (vue-router en mode history), hors /api.
+// Absent en développement (le frontend Vite tourne séparément sur le 5173).
+const publicDir = path.join(__dirname, "..", "public");
+if (fs.existsSync(publicDir)) {
+  app.use(express.static(publicDir));
+  app.use((req, res, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api") && req.accepts("html")) {
+      return res.sendFile(path.join(publicDir, "index.html"));
+    }
+    return next();
+  });
+}
 
 // 404
 app.use((req, res) => {
