@@ -1,9 +1,5 @@
 <script setup>
-import Header from '../components/Header.vue'
-import { initHeader } from '../assets/header.js'
-onMounted(() => {
-  initHeader()
-})
+import TheWelcome from '../components/TheWelcome.vue'
 </script>
 
 <template>
