@@ -19,14 +19,14 @@ app.get("/api", (req, res) => {
 });
 
 //load api
-for (version in api) {
+for (const version in api) {
   for (const file of fs.readdirSync(`./routes/${version}`)) {
     if (file.endsWith(".js")) require(`./routes/${version}/${file}`)(api[version])
   }
 }
 
 //declare les api
-for (let [version, express] of api) {
+for (const [version, express] of api) {
   app.use(`/api/${version}`, express)
 }
 
