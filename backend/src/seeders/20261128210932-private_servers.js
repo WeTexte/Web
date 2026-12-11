@@ -4,7 +4,7 @@
 
 module.exports = {
   async up(queryInterface) {
-    await queryInterface.bulkInsert("private_server", [
+    const privateServers = [
       { id: 1, ip: "192.168.2.10", port: 25565 },
       { id: 2, ip: "192.168.2.20", port: 3000 },
       { id: 3, ip: "192.168.2.30", port: 8080 },
@@ -20,7 +20,18 @@ module.exports = {
       { id: 13, ip: "10.0.0.30", port: 9000 },
       { id: 14, ip: "10.0.0.40", port: 5000 },
       { id: 15, ip: "10.0.0.50", port: 6379 },
-    ]);
+    ];
+
+    // Idempotence : n'insère que les serveurs privés absents (reseed sur base peuplée).
+    const [existingRows] = await queryInterface.sequelize.query(
+      "SELECT `id` FROM `private_server`"
+    );
+    const existingIds = new Set(existingRows.map((row) => row.id));
+    const rowsToInsert = privateServers.filter((server) => !existingIds.has(server.id));
+
+    if (rowsToInsert.length > 0) {
+      await queryInterface.bulkInsert("private_server", rowsToInsert);
+    }
   },
 
   async down(queryInterface) {

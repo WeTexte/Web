@@ -15,7 +15,7 @@ jobs:
 
       - name: deploy via ssh sur server dev
         run: |
-          ssh -v -o BatchMode=yes dev << 'EOF'
+          ssh -o BatchMode=yes dev << 'EOF'
             set -e
             cd WeText_leger
 
@@ -26,8 +26,9 @@ jobs:
             echo "::group::2. docker compose up"
             docker compose up -d --force-recreate --remove-orphans
             echo "::endgroup::"
-
-            echo "::group::3. port http 5173 ouvert"
-            curl -f --retry 10 --retry-delay 2 --retry-all-errors http://localhost:5173 > /dev/null
-            echo "::endgroup::"
           EOF
+      - name: test frontend server on port 5173
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://172.16.198.254:5173 > /dev/null
+
+      - name: test backend server on /api
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://172.16.198.254:5173/api > /dev/null
