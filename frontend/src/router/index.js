@@ -20,23 +20,10 @@ const router = createRouter({
       name: 'login',
       component: () => import('../views/LoginView.vue'),
     },
+    {
+      path: '/register',
       name: 'register',
-    {
-      // Ancienne route du scaffold, conservée pour ne pas casser les liens existants
-      path: '/signin',
-      redirect: '/login',
-    },
-    {
-      path: '/servers',
-      name: 'servers',
-      component: () => import('../views/PublicServersView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
-      path: '/servers/private/add',
-      name: 'private-server-add',
-      component: () => import('../views/PrivateServerAddView.vue'),
-      meta: { requiresAuth: true },
+      component: () => import('../views/RegisterView.vue'),
     },
   ],
 })
