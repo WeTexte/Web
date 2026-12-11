@@ -11,8 +11,8 @@ services:
       - "3000:3000"
 
     env_file:
-      - .env
-      required: false
+      - path: .env
+        required: false
 
     environment:
       NODE_ENV: production
