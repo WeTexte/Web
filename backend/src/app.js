@@ -20,7 +20,7 @@ app.get("/api", (req, res) => {
 
 //load api
 for (const version in api) {
-  for (const file of fs.readdirSync(`./routes/${version}`)) {
+  for (const file of fs.readdirSync(`./routes/${version}/`)) {
     if (file.endsWith(".js")) require(`./routes/${version}/${file}`)(api[version])
   }
 }
