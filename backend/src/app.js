@@ -26,7 +26,7 @@ for (const version in api) {
 }
 
 //declare les api
-for (const [version, express] of api) {
+for (const [version, express] of Object.entries(api)) {
   app.use(`/api/${version}`, express)
 }
 
