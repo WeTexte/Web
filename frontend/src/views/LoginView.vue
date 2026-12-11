@@ -55,7 +55,7 @@
 
           <div class="auth-options">
             <label class="auth-remember" for="login-remember">
-              <input id="login-remember" type="checkbox" name="remember" value="1">
+              <input id="login-remember" type="checkbox" name="remember" value="1" checked>
               <span>Rester connecté</span>
             </label>
             <a class="auth-link-secondary" href="/forgot-password">Mot de passe oublié ?</a>
