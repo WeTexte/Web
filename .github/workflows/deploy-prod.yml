@@ -1,0 +1,24 @@
+
+name: deploy to prod
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Dire bonjour
+        run: echo bonjour
+
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: docker build and start
+        run: docker compose up --force-recreate --remove-orphans -d -build -f docker-compose-prod.yml
+
+      - name: Test port on 3000 ouvert
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://localhost:3000 > /dev/null

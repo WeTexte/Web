@@ -1,0 +1,5 @@
+node_modules/
+
+# Clés RSA RS256 — ne jamais committer la clé privée
+keys/
+*.pem

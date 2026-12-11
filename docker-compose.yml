@@ -1,0 +1,57 @@
+services:
+  frontend:
+    image: node:22-alpine
+    working_dir: /frontend
+    volumes:
+      - ./frontend:/frontend
+      - frontend-dev:/frontend/node_modules
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "5173:5173"
+    networks:
+      - dev
+
+  backend:
+    image: node:22-alpine
+    working_dir: /backend
+    volumes:
+      - ./backend:/backend
+      - backend-dev:/backend/node_modules
+    command: sh -c "npm ci && npm run migrate:up && npm run seed:all && npm run dev"
+    environment:
+      # Interpolées depuis le .env de la racine (docker compose le charge
+      # automatiquement) ; défauts identiques au service « db » s'il est absent.
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-wetext}
+      DB_USER: ${DB_USER:-wetext}
+      DB_PASSWORD: ${DB_PASSWORD:-azerty}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dev
+
+  db:
+    image: mariadb:11.8.9-ubi9
+    environment:
+      # Les identifiants du serveur applicatif (backend) et du moteur doivent
+      # rester cohérents : mêmes variables du .env, mêmes défauts qu'avant.
+      MARIADB_USER: ${DB_USER:-wetext}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-azerty}
+      MARIADB_DATABASE: ${DB_NAME:-wetext}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - dev
+
+volumes:
+  backend-dev:
+  frontend-dev:
+
+networks:
+  dev:

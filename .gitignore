@@ -1,0 +1,5 @@
+# Variables d'environnement locales (copier .env.template puis adapter)
+.env
+
+# Fichiers macOS
+.DS_Store

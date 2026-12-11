@@ -1,0 +1,34 @@
+name: deploy to dev
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: dire bonjour
+        run: echo bonjour
+
+      - name: deploy via ssh sur server dev
+        run: |
+          ssh -o BatchMode=yes dev << 'EOF'
+            set -e
+            cd WeText_leger
+
+            echo "::group::1. git pull"
+            git pull
+            echo "::endgroup::"
+
+            echo "::group::2. docker compose up"
+            docker compose up -d --force-recreate --remove-orphans
+            echo "::endgroup::"
+          EOF
+      - name: test frontend server on port 5173
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://172.16.198.254:5173 > /dev/null
+
+      - name: test backend server on /api
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://172.16.198.254:5173/api > /dev/null
