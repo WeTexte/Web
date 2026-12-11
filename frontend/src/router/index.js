@@ -20,6 +20,7 @@ const router = createRouter({
       name: 'login',
       component: () => import('../views/LoginView.vue'),
     },
+      name: 'register',
     {
       // Ancienne route du scaffold, conservée pour ne pas casser les liens existants
       path: '/signin',

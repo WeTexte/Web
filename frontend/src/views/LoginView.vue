@@ -22,8 +22,8 @@
                 class="auth-input"
                 type="text"
                 id="login-identifiant"
-                name="identifiant"
-                placeholder="Votre identifiant"
+                name="userName"
+                placeholder="Votre identifiant unique"
                 required
               >
             </div>
