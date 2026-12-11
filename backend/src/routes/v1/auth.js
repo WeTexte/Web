@@ -7,8 +7,8 @@
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const db = require("../models");
-const { getPrivateKey } = require("../utils/keys");
+const db = require("../../models");
+const { getPrivateKey } = require("../../utils/keys");
 
 const JWT_ALGORITHM = "RS256";
 const JWT_EXPIRES_IN = "24h";
