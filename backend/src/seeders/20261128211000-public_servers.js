@@ -4,7 +4,7 @@
 
 module.exports = {
   async up(queryInterface) {
-    await queryInterface.bulkInsert("public_server", [
+    const publicServers = [
       {
         id: 1,
         name: "Steam Server",
@@ -145,7 +145,18 @@ module.exports = {
         port: 25567,
         serverCategoryId: 4,
       },
-    ]);
+    ];
+
+    // Idempotence : n'insère que les serveurs publics absents (reseed sur base peuplée).
+    const [existingRows] = await queryInterface.sequelize.query(
+      "SELECT `id` FROM `public_server`"
+    );
+    const existingIds = new Set(existingRows.map((row) => row.id));
+    const rowsToInsert = publicServers.filter((server) => !existingIds.has(server.id));
+
+    if (rowsToInsert.length > 0) {
+      await queryInterface.bulkInsert("public_server", rowsToInsert);
+    }
   },
 
   async down(queryInterface) {
