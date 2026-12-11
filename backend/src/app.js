@@ -7,22 +7,29 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-
-const authRoutes = require("./routes/auth");
-const serverRoutes = require("./routes/servers");
+const { version } = require("os");
 
 const app = express();
+const api = Object.fromEntries(["v1"].map(version => [version, Express()]));
 
 app.use(express.json());
 
 // Sonde de vérification existante
 app.get("/api", (req, res) => {
-  res.send("nice!");
+  res.send("RTFM !");
 });
 
-// API versionnée
-app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/servers", serverRoutes);
+//load api
+for (version in api) {
+  for (const file of fs.readdirSync(`./routes/${version}`)) {
+    if (file.endsWith(".js")) require(`./routes/${version}/${file}`)(api[version])
+  }
+}
+
+//declare les api
+for (let [version, express] of api) {
+  app.use(`/api/${version}`, express)
+}
 
 // Client Web buildé : Docker/Dockerfile copie frontend/dist dans ./public en
 // production. Sert les fichiers statiques puis retombe sur index.html pour
