@@ -28,6 +28,10 @@ jobs:
             echo "::endgroup::"
 
             echo "::group::3. port http 5173 ouvert"
-            curl -f --retry 20 --retry-delay 5 --retry-all-errors http://localhost:5173 > /dev/null
             echo "::endgroup::"
           EOF
+      - name: test frontend server on port 5173
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://localhost:5173 > /dev/null
+
+      - name: test backend server on /api
+        run: curl -f --retry 20 --retry-delay 5 --retry-all-errors http://localhost:5173/api > /dev/null
