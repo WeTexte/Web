@@ -12,6 +12,7 @@ services:
 
     env_file:
       - .env
+      required: false
 
     environment:
       NODE_ENV: production
