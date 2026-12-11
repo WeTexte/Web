@@ -2,7 +2,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: ./docker/Dockerfile
+      dockerfile: Docker/Dockerfile
 
     container_name: WeText
     restart: unless-stopped
