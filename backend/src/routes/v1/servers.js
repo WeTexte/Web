@@ -7,8 +7,8 @@
  */
 
 const net = require("net");
-const db = require("../models");
-const authenticate = require("../middlewares/authenticate");
+const db = require("../../models");
+const authenticate = require("../../middlewares/authenticate");
 
 module.exports = (api) => {
 
