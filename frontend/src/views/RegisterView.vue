@@ -1,11 +1,16 @@
 <script setup>
     import { ref } from 'vue'
-    import '../assets/auth.css'
+    import '../assets/css/auth.css'
 
     const isPasswordVisible = ref(false)
 </script>
 
 <template>
+  <header class="logo-container">
+    <h1><a href="/" id="logo-we">We</a></h1>
+    <h1><a href="/" id="logo-text">Text</a></h1>
+  </header>
+  
   <div class="auth-page">
     <main>
       <div class="auth-content">
@@ -67,10 +72,10 @@
           </div>
 
           <div class="auth-options">
-            <label class="auth-remember" for="login-politique">
-              <input id="login-politique" type="checkbox" name="politique" value="1">
-              <span>J’accepte les conditions d’utilisation et la politique
-de confidentialité.</span>
+            <label class="auth-remember" for="login-privacy">
+              <input id="login-privacy" type="checkbox" name="privacy" value="1">
+              <span>J’accepte les conditions d’utilisation et la <a href="/privacy" class="auth-link">politique
+de confidentialité</a>.</span>
             </label>
           </div>
 
