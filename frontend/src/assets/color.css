@@ -1,0 +1,30 @@
+:root {
+  --wt-gray: #A1A3B6;
+  --wt-gray-soft: #F7F7FB;
+  --wt-white: #FFFFFF;
+
+  --wt-black-soft: #2B2D3B;
+  --wt-black: #191A22;
+  --wt-black-mute: #414253;
+  --wt-black-dark: #15131E;
+  
+  --wt-purple-light: #9388FF;
+  --wt-purple-dark: #2E294B;
+
+  --wt-green-light: #57D9A3;
+}
+
+:root {
+  --color-background: var(--wt-black);
+  --color-background-container: var(--wt-black-soft);
+  --color-background-button: var(--wt-purple-light);
+  --color-background-input: var(--wt-black-mute);
+  --color-background-menu: var( --wt-black-dark);
+
+  --color-hover: var(--wt-black-soft);
+
+  --color-label: var(--wt-gray);
+  --color-title: var(--wt-gray-soft);
+  --color-text: var(--wt-gray-soft);
+  --color-special-text: var(--wt-purple-light);
+}
