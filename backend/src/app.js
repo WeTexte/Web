@@ -18,16 +18,21 @@ app.get("/api", (req, res) => {
   res.send("RTFM !");
 });
 
-//load api
-for (const version in api) {
-  for (const file of fs.readdirSync(path.join(__dirname, "routes", version))) {
-    if (file.endsWith(".js")) require(`./routes/${version}/${file}`)(api[version])
-  }
-}
+// Déclaration des API
+for (const [version, e] of Object.entries(api)) {
+  e.use(express.json());
+  e.use(express.urlencoded({ extended: true }));
 
-//declare les api
-for (const [version, express] of Object.entries(api)) {
-  app.use(`/api/${version}`, express)
+  // Chargement des routes
+  const routesPath = path.join(__dirname, "routes", version);
+
+  for (const file of fs.readdirSync(routesPath)) {
+    if (file.endsWith(".js")) {
+      require(`./routes/${version}/${file}`)(e);
+    }
+  }
+  // Montage de l'API
+  app.use(`/api/${version}`, e);
 }
 
 // Client Web buildé : Docker/Dockerfile copie frontend/dist dans ./public en

@@ -22,14 +22,14 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: false,
       },
-      serverCategoryId: {
+      category_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: "server_category",
           key: "id",
         },
-        onDelete: "CASCADE",
+        onDelete: "SET NULL",
         onUpdate: "CASCADE",
       },
       profilePicturePath: {

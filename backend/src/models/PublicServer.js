@@ -27,7 +27,8 @@ module.exports = (sequelize, DataTypes) => {
       },
       serverCategoryId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
+        field: "category_id",
       },
       profilePicturePath: {
         type: DataTypes.STRING(255),
@@ -45,8 +46,10 @@ module.exports = (sequelize, DataTypes) => {
       foreignKey: "serverCategoryId",
       as: "category",
     });
-    PublicServer.hasMany(models.SavedPublicServer, {
+    PublicServer.belongsToMany(models.User, {
+      through: models.SavedPublicServer,
       foreignKey: "publicServerId",
+      otherKey: "userId",
       as: "savedByUsers",
     });
   };
