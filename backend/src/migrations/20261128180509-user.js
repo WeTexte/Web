@@ -21,6 +21,7 @@ module.exports = {
       profilePicturePath: {
         type: Sequelize.STRING(255),
         allowNull: true,
+        defaultValue: "/uploads/avatars/default.png",
       },
       password: {
         type: Sequelize.STRING(255),
