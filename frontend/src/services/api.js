@@ -1,3 +1,5 @@
+import { getCookie } from '../utils/cookies'
+
 /**
  * Appels HTTP vers le Serveur Web (proxy Vite : /api -> backend:3000).
  * Les requêtes sont envoyées avec credentials: 'include' pour que le
@@ -70,4 +72,64 @@ export async function fetchServersList() {
     throw new Error(data?.message ?? 'Impossible de charger la liste des serveurs.')
   }
   return data
+}
+
+function getNodeBaseUrl(server) {
+  const host = server.ip.includes(':') && !server.ip.startsWith('[')
+    ? `[${server.ip}]`
+    : server.ip
+  return `http://${host}:${server.port}`
+}
+
+async function nodePost(server, path, body) {
+  const token = getCookie('jwt')
+  if (!token) {
+    throw new Error('Authentification requise.')
+  }
+
+  const response = await fetch(`${getNodeBaseUrl(server)}${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  })
+
+  const data = await parseBody(response)
+  if (!response.ok) {
+    throw new Error(data?.message ?? 'Impossible de contacter le serveur de messagerie.')
+  }
+  return data
+}
+
+/** Charge le serveur et son salon par défaut (POST /api/v1/node/load). */
+export function loadNodeServer(server) {
+  return nodePost(server, '/api/v1/node/load', {})
+}
+
+/** Charge les derniers messages d'un salon (POST /api/v1/messages/history). */
+export function fetchChannelMessages(server, channelId) {
+  return nodePost(server, '/api/v1/messages/history', {
+    channel_id: channelId,
+    start: null,
+    count: 50,
+  })
+}
+
+/** Envoie un message (POST /api/v1/messages/send). */
+export function sendMessage(server, channelId, content) {
+  return nodePost(server, '/api/v1/messages/send', {
+    channel_id: channelId,
+    content,
+  })
+}
+
+/** Supprime un message appartenant à l'utilisateur (POST /api/v1/messages/delete). */
+export function deleteMessage(server, messageId) {
+  return nodePost(server, '/api/v1/messages/delete', { message_id: messageId })
+}
+
+export function getNodeBaseUrlForEvents(server) {
+  return getNodeBaseUrl(server)
 }

@@ -9,6 +9,7 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',
@@ -38,7 +39,7 @@ router.beforeEach((to) => {
   }
 
   if (to.name === 'login' && isAuthenticated) {
-    return { name: 'servers' }
+    return { name: 'home' }
   }
 })
 
