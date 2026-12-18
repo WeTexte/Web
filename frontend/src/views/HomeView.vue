@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
+  addPrivateServer,
   deleteMessage as deleteNodeMessage,
   fetchChannelMessages,
   fetchServersList,
@@ -27,6 +28,10 @@ const isLoadingMessages = ref(false)
 const isSending = ref(false)
 const deletingMessageId = ref(null)
 const eventSource = ref(null)
+const isPrivateServerFormVisible = ref(false)
+const privateServerIp = ref('')
+const privateServerPort = ref('')
+const isAddingPrivateServer = ref(false)
 
 const selectedServer = computed(
   () => servers.value.find((item) => item.key === selectedServerKey.value) ?? null,
@@ -188,6 +193,35 @@ async function connectToServer() {
   }
 }
 
+async function addPrivateServerToList() {
+  const ip = privateServerIp.value.trim()
+  const port = Number(privateServerPort.value)
+
+  isAddingPrivateServer.value = true
+  try {
+    const addedServer = await addPrivateServer(ip, port)
+    const key = `private-${addedServer.id}`
+    servers.value = [
+      ...servers.value.filter((item) => item.key !== key),
+      {
+        ...addedServer,
+        name: `${addedServer.ip}:${addedServer.port}`,
+        key,
+        kind: 'Serveur privé',
+      },
+    ]
+    selectedServerKey.value = key
+    privateServerIp.value = ''
+    privateServerPort.value = ''
+    isPrivateServerFormVisible.value = false
+    notyf.success('Serveur privé ajouté.')
+  } catch (error) {
+    notyf.error(error.message)
+  } finally {
+    isAddingPrivateServer.value = false
+  }
+}
+
 async function loadMessages(channelId) {
   if (!server.value || channelId === null) return
 
@@ -262,7 +296,7 @@ function formatDate(value) {
         <h1>Messagerie</h1>
       </header>
 
-      <form class="server-picker" @submit.prevent="connectToServer">
+      <section class="server-picker" aria-label="Sélection des serveurs">
         <label for="server-select">Choisir un serveur</label>
         <div class="server-picker-controls">
           <select
@@ -278,14 +312,52 @@ function formatDate(value) {
               {{ item.name }} — {{ item.kind }}
             </option>
           </select>
-          <button type="submit" :disabled="!selectedServer || isConnecting">
+          <button
+            type="button"
+            :aria-expanded="isPrivateServerFormVisible"
+            @click="isPrivateServerFormVisible = !isPrivateServerFormVisible"
+          >
+            {{ isPrivateServerFormVisible ? 'Annuler' : 'Ajouter un serveur privé' }}
+          </button>
+          <button type="button" :disabled="!selectedServer || isConnecting" @click="connectToServer">
             {{ isConnecting ? 'Connexion…' : 'Ouvrir' }}
           </button>
         </div>
+        <form
+          v-if="isPrivateServerFormVisible"
+          class="private-server-form"
+          @submit.prevent="addPrivateServerToList"
+        >
+          <label for="private-server-ip">Adresse IP ou nom d’hôte</label>
+          <input
+            id="private-server-ip"
+            v-model.trim="privateServerIp"
+            name="ip"
+            type="text"
+            placeholder="192.168.1.10"
+            autocomplete="off"
+            required
+          >
+          <label for="private-server-port">Port</label>
+          <input
+            id="private-server-port"
+            v-model="privateServerPort"
+            name="port"
+            type="number"
+            min="1"
+            max="65535"
+            step="1"
+            placeholder="7874"
+            required
+          >
+          <button type="submit" :disabled="isAddingPrivateServer">
+            {{ isAddingPrivateServer ? 'Ajout…' : 'Enregistrer le serveur privé' }}
+          </button>
+        </form>
         <p v-if="!isLoadingServers && !servers.length" class="home-hint">
           Aucun serveur disponible. Ajoutez un serveur privé ou réessayez plus tard.
         </p>
-      </form>
+      </section>
 
       <section v-if="server && channels.length" class="chat-panel" aria-label="Messagerie">
         <div class="chat-toolbar">
@@ -424,6 +496,17 @@ function formatDate(value) {
   margin-top: 0.5rem;
 }
 
+.server-picker-controls select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
 .server-picker select,
 .chat-toolbar select,
 .message-form textarea {
@@ -435,12 +518,8 @@ function formatDate(value) {
   font: inherit;
 }
 
-.server-picker select {
-  flex: 1;
-  padding: 0.7rem;
-}
-
 .server-picker button,
+.private-server-form button,
 .message-form button {
   border: 0;
   border-radius: 8px;
@@ -453,9 +532,34 @@ function formatDate(value) {
 }
 
 .server-picker button:disabled,
+.private-server-form button:disabled,
 .message-form button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.private-server-form {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 0.5fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.private-server-form label {
+  color: var(--color-label);
+  font-size: 0.85rem;
+}
+
+.private-server-form input {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
 }
 
 .chat-panel {
@@ -577,6 +681,18 @@ function formatDate(value) {
 
   .chat-panel {
     height: 70vh;
+  }
+
+  .server-picker-controls {
+    flex-wrap: wrap;
+  }
+
+  .server-picker-controls select {
+    flex-basis: 100%;
+  }
+
+  .private-server-form {
+    grid-template-columns: 1fr;
   }
 
   .chat-toolbar {
