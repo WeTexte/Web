@@ -8,6 +8,7 @@
 
 const { body } = require('express-validator');
 const bcrypt = require("bcryptjs");
+const { randomUUID } = require("crypto");
 const jwt = require("jsonwebtoken");
 const db = require("../../models");
 const { getPrivateKey } = require("../../utils/keys");

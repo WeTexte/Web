@@ -44,6 +44,20 @@
     margin-bottom: 22.1px;
 }
 
+.auth-error,
+.auth-success {
+    margin: 0 0 22.1px;
+    font-size: 13.6px;
+}
+
+.auth-error {
+    color: #b3261e;
+}
+
+.auth-success {
+    color: #267a3e;
+}
+
 .auth-label {
     display: block;
     margin-bottom: 10.2px;
@@ -145,6 +159,11 @@
 
 .auth-btn-connect:hover {
     filter: brightness(1.08);
+}
+
+.auth-btn-connect:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .auth-link {

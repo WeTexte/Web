@@ -1,8 +1,35 @@
 <script setup>
-    import { ref } from 'vue'
-    import '../assets/css/auth.css'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '../assets/js/login.js'
+import { register } from '../assets/js/register.js'
+import { notyf } from '../assets/js/main.js'
+import '../assets/css/auth.css'
 
-    const isPasswordVisible = ref(false)
+const router = useRouter()
+const isPasswordVisible = ref(false)
+const pseudo = ref('')
+const userName = ref('')
+const password = ref('')
+const acceptedTerms = ref(false)
+const successMessage = ref('')
+const isLoading = ref(false)
+
+async function onSubmit() {
+  successMessage.value = ''
+  isLoading.value = true
+
+  try {
+    await register(pseudo.value, userName.value, password.value)
+    await login(userName.value, password.value)
+    notyf.success('Compte créé.')
+    await router.push('/')
+  } catch (error) {
+    notyf.error(error.message)
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -19,8 +46,8 @@
           <p class="auth-sub-title">Crée ton compte et trouve ta place sur WeText.</p>
         </div>
 
-        <form method="post" action="/api/v1/auth/register">
-            <div class="auth-input-group">
+        <form @submit.prevent="onSubmit">
+          <div class="auth-input-group">
             <label class="auth-label" for="register-pseudo">Pseudo</label>
             <div class="auth-input-container">
               <input
@@ -28,6 +55,7 @@
                 type="text"
                 id="register-pseudo"
                 name="pseudo"
+                v-model.trim="pseudo"
                 placeholder="Le pseudo que tu veux"
                 required
               >
@@ -41,6 +69,7 @@
                 type="text"
                 id="register-identifiant"
                 name="userName"
+                v-model.trim="userName"
                 placeholder="L'identifiant unique que tu veux"
                 required
               >
@@ -48,22 +77,23 @@
           </div>
 
           <div class="auth-input-group">
-            <label class="auth-label" for="login-password">Mot de passe</label>
+            <label class="auth-label" for="register-password">Mot de passe</label>
             <div class="auth-input-container">
               <input
                 class="auth-input"
                 :type="isPasswordVisible ? 'text' : 'password'"
-                id="login-password"
+                id="register-password"
                 name="password"
+                v-model="password"
                 placeholder="Saisis ton mot de passe"
-                autocomplete="current-password"
+                autocomplete="new-password"
                 required
               >
               <button
                 class="auth-password-toggle"
                 type="button"
                 :aria-pressed="isPasswordVisible"
-                aria-controls="login-password"
+                aria-controls="register-password"
                 @click="isPasswordVisible = !isPasswordVisible"
               >
                 {{ isPasswordVisible ? 'Masquer' : 'Afficher' }}
@@ -72,14 +102,23 @@
           </div>
 
           <div class="auth-options">
-            <label class="auth-remember" for="login-privacy">
-              <input id="login-privacy" type="checkbox" name="privacy" value="1">
+            <label class="auth-remember" for="register-privacy">
+              <input
+                id="register-privacy"
+                v-model="acceptedTerms"
+                type="checkbox"
+                name="privacy"
+                value="1"
+                required
+              >
               <span>J’accepte les conditions d’utilisation et la <a href="/privacy" class="auth-link">politique
 de confidentialité</a>.</span>
             </label>
           </div>
 
-          <button type="submit" class="auth-btn-connect">Se connecter</button>
+          <button type="submit" class="auth-btn-connect" :disabled="isLoading">
+            {{ isLoading ? 'Création…' : 'Créer un compte' }}
+          </button>
 
           <div class="auth-link">
             Déjà un compte ? <a href="/login">Se connecter</a>
