@@ -57,16 +57,19 @@ module.exports = {
     ];
 
     // Idempotence : ne réinsère que les enregistrements absents (clé composite
-    // userId+publicServerId) — évite l'échec d'un reseed sur base peuplée.
+    // user_uuid+public_server_id) — évite l'échec d'un reseed sur base peuplée.
     const [existingRows] = await queryInterface.sequelize.query(
-      "SELECT `userId`, `publicServerId` FROM `saved_public_server`"
+      "SELECT `user_uuid`, `public_server_id` FROM `saved_public_server`"
     );
     const existingPairs = new Set(
-      existingRows.map((row) => `${row.userId}:${row.publicServerId}`)
+      existingRows.map((row) => `${row.user_uuid}:${row.public_server_id}`)
     );
     const rowsToInsert = savedPublicServers.filter(
       (entry) => !existingPairs.has(`${entry.userId}:${entry.publicServerId}`)
-    );
+    ).map((entry) => ({
+      user_uuid: entry.userId,
+      public_server_id: entry.publicServerId,
+    }));
 
     if (rowsToInsert.length > 0) {
       await queryInterface.bulkInsert("saved_public_server", rowsToInsert);

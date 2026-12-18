@@ -4,15 +4,10 @@ module.exports = (sequelize, DataTypes) => {
   const User = sequelize.define(
     "User",
     {
-      id: {
-        type: DataTypes.INTEGER,
-        autoIncrement: true,
-        primaryKey: true,
-      },
       uuid: {
         type: DataTypes.CHAR(36),
         allowNull: false,
-        unique: true,
+        primaryKey: true,
       },
       userName: {
         type: DataTypes.STRING(255),
@@ -39,15 +34,19 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   User.associate = (models) => {
-    User.hasMany(models.SavedPublicServer, {
+    User.belongsToMany(models.PublicServer, {
+      through: models.SavedPublicServer,
       foreignKey: "userId",
+      otherKey: "publicServerId",
       sourceKey: "uuid",
-      as: "savedPublicServers",
+      as: "publicServers",
     });
-    User.hasMany(models.SavedPrivateServer, {
+    User.belongsToMany(models.PrivateServer, {
+      through: models.SavedPrivateServer,
       foreignKey: "userId",
+      otherKey: "privateServerId",
       sourceKey: "uuid",
-      as: "savedPrivateServers",
+      as: "privateServers",
     });
   };
 

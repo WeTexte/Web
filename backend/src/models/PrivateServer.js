@@ -25,8 +25,10 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   PrivateServer.associate = (models) => {
-    PrivateServer.hasMany(models.SavedPrivateServer, {
+    PrivateServer.belongsToMany(models.User, {
+      through: models.SavedPrivateServer,
       foreignKey: "privateServerId",
+      otherKey: "userId",
       as: "savedByUsers",
     });
   };

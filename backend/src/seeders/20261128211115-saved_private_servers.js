@@ -36,16 +36,19 @@ module.exports = {
     ];
 
     // Idempotence : ne réinsère que les enregistrements absents (clé composite
-    // userId+privateServerId) — évite l'échec d'un reseed sur base peuplée.
+    // user_uuid+private_server_id) — évite l'échec d'un reseed sur base peuplée.
     const [existingRows] = await queryInterface.sequelize.query(
-      "SELECT `userId`, `privateServerId` FROM `saved_private_server`"
+      "SELECT `user_uuid`, `private_server_id` FROM `saved_private_server`"
     );
     const existingPairs = new Set(
-      existingRows.map((row) => `${row.userId}:${row.privateServerId}`)
+      existingRows.map((row) => `${row.user_uuid}:${row.private_server_id}`)
     );
     const rowsToInsert = savedPrivateServers.filter(
       (entry) => !existingPairs.has(`${entry.userId}:${entry.privateServerId}`)
-    );
+    ).map((entry) => ({
+      user_uuid: entry.userId,
+      private_server_id: entry.privateServerId,
+    }));
 
     if (rowsToInsert.length > 0) {
       await queryInterface.bulkInsert("saved_private_server", rowsToInsert);

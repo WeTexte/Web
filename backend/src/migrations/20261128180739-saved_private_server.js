@@ -4,7 +4,7 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable("saved_private_server", {
-      userId: {
+      user_uuid: {
         type: Sequelize.CHAR(36),
         allowNull: false,
         primaryKey: true,
@@ -14,7 +14,7 @@ module.exports = {
         },
         onDelete: "CASCADE",
       },
-      privateServerId: {
+      private_server_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         primaryKey: true,

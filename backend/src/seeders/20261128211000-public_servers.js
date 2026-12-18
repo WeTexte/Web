@@ -152,7 +152,12 @@ module.exports = {
       "SELECT `id` FROM `public_server`"
     );
     const existingIds = new Set(existingRows.map((row) => row.id));
-    const rowsToInsert = publicServers.filter((server) => !existingIds.has(server.id));
+    const rowsToInsert = publicServers
+      .filter((server) => !existingIds.has(server.id))
+      .map(({ serverCategoryId, ...server }) => ({
+        ...server,
+        category_id: serverCategoryId,
+      }));
 
     if (rowsToInsert.length > 0) {
       await queryInterface.bulkInsert("public_server", rowsToInsert);
