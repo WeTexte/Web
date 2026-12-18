@@ -81,20 +81,20 @@ function getNodeBaseUrl(server) {
   return `http://${host}:${server.port}`
 }
 
-async function nodePost(server, path, body) {
+async function nodeRequest(server, path, method, body) {
   const token = getCookie('jwt')
   if (!token) {
     throw new Error('Authentification requise.')
   }
 
-  const response = await fetch(`${getNodeBaseUrl(server)}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  })
+  const headers = { Authorization: `Bearer ${token}` }
+  const options = { method, headers }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    options.body = JSON.stringify(body)
+  }
+
+  const response = await fetch(`${getNodeBaseUrl(server)}${path}`, options)
 
   const data = await parseBody(response)
   if (!response.ok) {
@@ -105,29 +105,43 @@ async function nodePost(server, path, body) {
 
 /** Charge le serveur et son salon par défaut (POST /api/v1/node/load). */
 export function loadNodeServer(server) {
-  return nodePost(server, '/api/v1/node/load', {})
+  return nodeRequest(server, '/api/v1/node/load', 'POST', {})
 }
 
-/** Charge les derniers messages d'un salon (POST /api/v1/messages/history). */
+/** Charge les derniers messages d'un salon (GET /api/v1/messages/:channelId/history). */
 export function fetchChannelMessages(server, channelId) {
-  return nodePost(server, '/api/v1/messages/history', {
-    channel_id: channelId,
-    start: null,
-    count: 50,
-  })
+  const channel = encodeURIComponent(channelId)
+  return nodeRequest(
+    server,
+    `/api/v1/messages/${channel}/history?count=50&start=0`,
+    'GET',
+  )
 }
 
-/** Envoie un message (POST /api/v1/messages/send). */
+/** Envoie un message (POST /api/v1/messages/:channelId/send). */
 export function sendMessage(server, channelId, content) {
-  return nodePost(server, '/api/v1/messages/send', {
-    channel_id: channelId,
+  const channel = encodeURIComponent(channelId)
+  return nodeRequest(server, `/api/v1/messages/${channel}/send`, 'POST', { content })
+}
+
+/** Modifie un message (POST /api/v1/messages/:channelId/update). */
+export function updateMessage(server, channelId, messageId, content) {
+  const channel = encodeURIComponent(channelId)
+  return nodeRequest(server, `/api/v1/messages/${channel}/update`, 'POST', {
+    message_id: messageId,
     content,
   })
 }
 
-/** Supprime un message appartenant à l'utilisateur (POST /api/v1/messages/delete). */
-export function deleteMessage(server, messageId) {
-  return nodePost(server, '/api/v1/messages/delete', { message_id: messageId })
+/** Supprime un message (DELETE /api/v1/messages/:channelId/delete/:messageId). */
+export function deleteMessage(server, channelId, messageId) {
+  const channel = encodeURIComponent(channelId)
+  const message = encodeURIComponent(messageId)
+  return nodeRequest(
+    server,
+    `/api/v1/messages/${channel}/delete/${message}`,
+    'DELETE',
+  )
 }
 
 export function getNodeBaseUrlForEvents(server) {
