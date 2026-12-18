@@ -121,7 +121,11 @@ module.exports = (api) => {
     try {
       const { userName, pseudo, password } = req.body;
 
-      const user = await db.User.create({ userName, pseudo, password });
+      const user = await db.User.create({
+        userName,
+        pseudo,
+        "password": bcrypt.hashSync(password, 10),
+      });
 
       return res.status(201).json({
         "uuid": user.uuid,
