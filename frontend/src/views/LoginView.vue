@@ -1,8 +1,28 @@
 <script setup>
-    import { ref } from 'vue'
-    import '../assets/css/auth.css'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '../assets/js/login.js'
+import { notyf } from '../assets/js/main.js'
+import '../assets/css/auth.css'
 
-    const isPasswordVisible = ref(false)
+const router = useRouter()
+const isPasswordVisible = ref(false)
+const userName = ref('')
+const password = ref('')
+const isLoading = ref(false)
+
+async function onSubmit() {
+  isLoading.value = true
+
+  try {
+    await login(userName.value, password.value)
+    await router.push('/')
+  } catch (error) {
+    notyf.error(error.message)
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -19,7 +39,7 @@
           <p class="auth-sub-title">Connecte-toi pour retrouver tes salons et tes serveurs.</p>
         </div>
 
-        <form method="post" action="/api/v1/auth/login">
+        <form @submit.prevent="onSubmit">
           <div class="auth-input-group">
             <label class="auth-label" for="login-identifiant">Identifiant</label>
             <div class="auth-input-container">
@@ -28,6 +48,7 @@
                 type="text"
                 id="login-identifiant"
                 name="userName"
+                v-model.trim="userName"
                 placeholder="Votre identifiant unique"
                 required
               >
@@ -42,6 +63,7 @@
                 :type="isPasswordVisible ? 'text' : 'password'"
                 id="login-password"
                 name="password"
+                v-model="password"
                 placeholder="Saisis ton mot de passe"
                 autocomplete="current-password"
                 required
@@ -66,7 +88,9 @@
             <a class="auth-link-secondary" href="/forgot-password">Mot de passe oublié ?</a>
           </div>
 
-          <button type="submit" class="auth-btn-connect">Se connecter</button>
+          <button type="submit" class="auth-btn-connect" :disabled="isLoading">
+            {{ isLoading ? 'Connexion…' : 'Se connecter' }}
+          </button>
 
           <div class="auth-link">
             Nouveau sur WeTexte ? <a href="/register">Créer un compte</a>

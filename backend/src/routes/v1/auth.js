@@ -6,6 +6,7 @@
  */
 
 const bcrypt = require("bcryptjs");
+const { randomUUID } = require("crypto");
 const jwt = require("jsonwebtoken");
 const db = require("../../models");
 const { getPrivateKey } = require("../../utils/keys");
@@ -25,6 +26,68 @@ async function passwordMatches(password, hash) {
 }
 
 module.exports = (api) => {
+
+  api.post("/auth/register", async (req, res) => {
+    try {
+      const { pseudo, userName, password } = req.body ?? {};
+
+      if (
+        typeof pseudo !== "string" ||
+        pseudo.trim() === "" ||
+        typeof userName !== "string" ||
+        userName.trim() === "" ||
+        typeof password !== "string" ||
+        password === ""
+      ) {
+        return res.status(400).json({
+          status: 400,
+          message: "pseudo, userName et password sont requis."
+        });
+      }
+
+      const normalizedUserName = userName.trim();
+      const existingUser = await db.User.findOne({
+        where: { userName: normalizedUserName }
+      });
+
+      if (existingUser) {
+        return res.status(409).json({
+          status: 409,
+          message: "Cet identifiant est déjà utilisé."
+        });
+      }
+
+      const user = await db.User.create({
+        uuid: randomUUID(),
+        userName: normalizedUserName,
+        pseudo: pseudo.trim(),
+        profilePicturePath: null,
+        password: await bcrypt.hash(password, 10)
+      });
+
+      return res.status(201).json({
+        user: {
+          uuid: user.uuid,
+          userName: user.userName,
+          pseudo: user.pseudo,
+          profilePicturePath: user.profilePicturePath,
+        },
+      });
+    } catch (error) {
+      if (error?.name === "SequelizeUniqueConstraintError") {
+        return res.status(409).json({
+          status: 409,
+          message: "Cet identifiant est déjà utilisé."
+        });
+      }
+
+      console.error("[API V1] Erreur register :", error);
+      return res.status(500).json({
+        status: 500,
+        message: "Erreur interne du serveur."
+      });
+    }
+  });
 
   api.post("/auth/login", async (req, res) => {
     try {
