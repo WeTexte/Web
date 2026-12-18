@@ -4,16 +4,10 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable("user", {
-      id: {
-        type: Sequelize.INTEGER,
-        autoIncrement: true,
-        primaryKey: true,
-        allowNull: false,
-      },
       uuid: {
         type: Sequelize.CHAR(36),
         allowNull: false,
-        unique: true,
+        primaryKey: true,
       },
       userName: {
         type: Sequelize.STRING(255),
@@ -27,6 +21,7 @@ module.exports = {
       profilePicturePath: {
         type: Sequelize.STRING(255),
         allowNull: true,
+        defaultValue: "/uploads/avatars/default.png",
       },
       password: {
         type: Sequelize.STRING(255),

@@ -7,10 +7,14 @@ module.exports = (sequelize, DataTypes) => {
       userId: {
         type: DataTypes.CHAR(36),
         allowNull: false,
+        primaryKey: true,
+        field: "user_uuid",
       },
       publicServerId: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        primaryKey: true,
+        field: "public_server_id",
       },
     },
     {
