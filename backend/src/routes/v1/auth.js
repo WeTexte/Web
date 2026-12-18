@@ -1,10 +1,12 @@
 "use strict";
 
 /**
- * Route d'authentification
- * POST /api/v1/auth/login
+ * Route d'authentification :
+ *  - POST /api/v1/auth/login
+ *  - POST /api/v1/auth/register
  */
 
+const { body } = require('express-validator');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("../../models");
@@ -26,7 +28,19 @@ async function passwordMatches(password, hash) {
 
 module.exports = (api) => {
 
-  api.post("/auth/login", async (req, res) => {
+  //
+  //
+  //
+  //
+
+  //api.post("/auth/login", body('userName'), body('password'), loginHandler);
+  //api.post("/auth/register", body('userName'), body('pseudo'), body('password'), registerHandler);
+
+  //pas de validator 
+  api.post("/auth/login", loginHandler);
+  api.post("/auth/register", registerHandler);
+
+  async function loginHandler(req, res) {
     try {
       const { userName, password } = req.body ?? {};
 
@@ -88,14 +102,38 @@ module.exports = (api) => {
         },
       });
 
-    } catch (error) {
-      console.error("[API V1] Erreur login :", error);
+    } catch (e) {
+      console.error("[API V1] Erreur login :", e);
 
       return res.status(500).json({
         status: 500,
         message: "Erreur interne du serveur."
       });
     }
-  });
+  }
+
+  //
+  //
+  //
+  //
+  async function registerHandler(req, res) {
+    try {
+      const { userName, pseudo, password } = req.body;
+
+      return res.status(201).json({
+        "uuid": "550e8400-e29b-41d4-a716-446655440000",
+        "userName": "WeTextUser",
+        "pseudo": "WeText",
+        "profilePicturePath": "/uploads/avatars/default.png"
+      })
+
+    } catch (e) {
+      console.error("Erreur register :", e);
+
+      return res.status(500).json({
+        error: e.message || String(e)
+      });
+    }
+  }
 
 };
