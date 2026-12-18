@@ -120,11 +120,13 @@ module.exports = (api) => {
     try {
       const { userName, pseudo, password } = req.body;
 
+      const user = await db.User.create({ userName, pseudo, password });
+
       return res.status(201).json({
-        "uuid": "550e8400-e29b-41d4-a716-446655440000",
-        "userName": "WeTextUser",
-        "pseudo": "WeText",
-        "profilePicturePath": "/uploads/avatars/default.png"
+        "uuid": user.uuid,
+        "userName": user.userName,
+        "pseudo": user.pseudo,
+        "profilePicturePath": user.profilePicturePath,
       })
 
     } catch (e) {
