@@ -9,6 +9,7 @@ import {
   getNodeBaseUrlForEvents,
   loadNodeServer,
   sendMessage as sendNodeMessage,
+  updateMessage as updateNodeMessage,
 } from '../services/api'
 import { notyf } from '../assets/js/main.js'
 import { getCookie } from '../utils/cookies'
@@ -27,6 +28,9 @@ const isConnecting = ref(false)
 const isLoadingMessages = ref(false)
 const isSending = ref(false)
 const deletingMessageId = ref(null)
+const editingMessageId = ref(null)
+const editedMessageContent = ref('')
+const isUpdatingMessage = ref(false)
 const eventSource = ref(null)
 const isPrivateServerFormVisible = ref(false)
 const privateServerIp = ref('')
@@ -159,6 +163,7 @@ async function connectToServer() {
   if (!selectedServer.value) return
 
   closeEventSource()
+  cancelEditingMessage()
   isConnecting.value = true
   server.value = null
   channels.value = []
@@ -237,6 +242,7 @@ async function loadMessages(channelId) {
 }
 
 function onChannelChange(event) {
+  cancelEditingMessage()
   selectedChannelId.value = Number(event.target.value)
   loadMessages(selectedChannelId.value)
 }
@@ -262,10 +268,44 @@ async function sendMessage() {
   }
 }
 
+function startEditingMessage(message) {
+  editingMessageId.value = message.id
+  editedMessageContent.value = message.content
+}
+
+function cancelEditingMessage() {
+  editingMessageId.value = null
+  editedMessageContent.value = ''
+}
+
+async function saveMessageEdit(message) {
+  const content = editedMessageContent.value.trim()
+  if (!content || !server.value || selectedChannelId.value === null) return
+
+  isUpdatingMessage.value = true
+  try {
+    await updateNodeMessage(
+      server.value,
+      Number(selectedChannelId.value),
+      message.id,
+      content,
+    )
+    messages.value = messages.value.map((item) =>
+      String(item.id) === String(message.id) ? { ...item, content } : item,
+    )
+    cancelEditingMessage()
+    notyf.success('Message modifié.')
+  } catch (error) {
+    notyf.error(error.message)
+  } finally {
+    isUpdatingMessage.value = false
+  }
+}
+
 async function deleteMessage(message) {
   deletingMessageId.value = message.id
   try {
-    await deleteNodeMessage(server.value, message.id)
+    await deleteNodeMessage(server.value, Number(selectedChannelId.value), message.id)
     messages.value = messages.value.filter(
       (item) => String(item.id) !== String(message.id),
     )
@@ -302,7 +342,7 @@ function formatDate(value) {
           <select
             id="server-select"
             v-model="selectedServerKey"
-            :disabled="isLoadingServers || servers.length === 0 || isConnecting"
+            :disabled="isLoadingServers || servers.length === 0 || isConnecting || isUpdatingMessage"
             required
           >
             <option value="" disabled>
@@ -319,7 +359,11 @@ function formatDate(value) {
           >
             {{ isPrivateServerFormVisible ? 'Annuler' : 'Ajouter un serveur privé' }}
           </button>
-          <button type="button" :disabled="!selectedServer || isConnecting" @click="connectToServer">
+          <button
+            type="button"
+            :disabled="!selectedServer || isConnecting || isUpdatingMessage"
+            @click="connectToServer"
+          >
             {{ isConnecting ? 'Connexion…' : 'Ouvrir' }}
           </button>
         </div>
@@ -370,6 +414,7 @@ function formatDate(value) {
             <select
               id="channel-select"
               :value="selectedChannelId"
+              :disabled="isUpdatingMessage"
               @change="onChannelChange"
             >
               <option v-for="channel in channels" :key="channel.id" :value="channel.id">
@@ -390,18 +435,61 @@ function formatDate(value) {
                   {{ formatDate(message.creation_date) }}
                 </time>
               </div>
-              <p>{{ message.content }}</p>
+              <form
+                v-if="editingMessageId === message.id"
+                class="edit-message-form"
+                @submit.prevent="saveMessageEdit(message)"
+              >
+                <label class="visually-hidden" :for="`edit-message-${message.id}`">
+                  Modifier votre message
+                </label>
+                <textarea
+                  :id="`edit-message-${message.id}`"
+                  v-model="editedMessageContent"
+                  rows="2"
+                  required
+                ></textarea>
+                <div class="edit-message-actions">
+                  <button
+                    type="submit"
+                    :disabled="isUpdatingMessage || !editedMessageContent.trim()"
+                  >
+                    {{ isUpdatingMessage ? 'Modification…' : 'Enregistrer' }}
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="isUpdatingMessage"
+                    @click="cancelEditingMessage"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </form>
+              <p v-else>{{ message.content }}</p>
             </div>
-            <button
-              v-if="message.user_uuid === currentUserUuid"
-              class="delete-message"
-              type="button"
-              :disabled="deletingMessageId === message.id"
-              :aria-label="`Supprimer le message de ${formatDate(message.creation_date)}`"
-              @click="deleteMessage(message)"
+            <div
+              v-if="message.user_uuid === currentUserUuid && editingMessageId !== message.id"
+              class="message-actions"
             >
-              {{ deletingMessageId === message.id ? 'Suppression…' : 'Supprimer' }}
-            </button>
+              <button
+                class="edit-message"
+                type="button"
+                :disabled="isUpdatingMessage || deletingMessageId === message.id"
+                :aria-label="`Modifier le message de ${formatDate(message.creation_date)}`"
+                @click="startEditingMessage(message)"
+              >
+                Modifier
+              </button>
+              <button
+                class="delete-message"
+                type="button"
+                :disabled="deletingMessageId === message.id"
+                :aria-label="`Supprimer le message de ${formatDate(message.creation_date)}`"
+                @click="deleteMessage(message)"
+              >
+                {{ deletingMessageId === message.id ? 'Suppression…' : 'Supprimer' }}
+              </button>
+            </div>
           </article>
         </div>
 
@@ -631,15 +719,67 @@ function formatDate(value) {
   white-space: pre-wrap;
 }
 
-.delete-message {
+.message-actions {
+  display: flex;
   flex-shrink: 0;
+  gap: 0.6rem;
+}
+
+.edit-message,
+.delete-message {
   border: 0;
   background: transparent;
-  color: #ff8b8b;
   cursor: pointer;
 }
 
+.edit-message {
+  color: var(--color-special-text);
+}
+
+.delete-message {
+  color: #ff8b8b;
+}
+
+.edit-message:disabled,
 .delete-message:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.edit-message-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.edit-message-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
+}
+
+.edit-message-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.edit-message-actions button {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: 6px;
+  background: var(--color-background-container);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.edit-message-actions button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
